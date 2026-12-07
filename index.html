@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- UTM & Tracking Preservation -->
+<script>
+(function() {
+  var KEYS = [
+    'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term',
+    'utm_id', 'src', 'sck', 'fbclid', 'gclid', 'ttclid'
+  ];
+
+  function readQuery() {
+    var out = {};
+    try {
+      var s = window.location.search;
+      if (!s) return out;
+      var q = new URLSearchParams(s);
+      KEYS.forEach(function(k) {
+        var v = q.get(k);
+        if (v) out[k] = v;
+      });
+      q.forEach(function(v, k) {
+        if (k.indexOf('utm_') === 0 && !out[k]) out[k] = v;
+      });
+    } catch(e) {}
+    return out;
+  }
+
+  function readStored() {
+    try {
+      var raw = sessionStorage.getItem('region_utm_params') || localStorage.getItem('region_utm_params');
+      if (raw) return JSON.parse(raw);
+    } catch(e) {}
+    return {};
+  }
+
+  var initial = readQuery();
+  if (Object.keys(initial).length > 0) {
+    try {
+      var merged = Object.assign({}, readStored(), initial);
+      localStorage.setItem('region_utm_params', JSON.stringify(merged));
+      sessionStorage.setItem('region_utm_params', JSON.stringify(merged));
+    } catch(e) {}
+  }
+
+  window.buildDestinationUrl = function(baseUrl, choice) {
+    var params = Object.assign({}, readStored(), readQuery());
+    try {
+      var u = new URL(baseUrl);
+      Object.keys(params).forEach(function(k) {
+        if (!u.searchParams.has(k)) u.searchParams.set(k, params[k]);
+      });
+      if (choice) u.searchParams.set('region_ok', choice);
+      return u.toString();
+    } catch(e) {
+      return baseUrl + (window.location.search || '');
+    }
+  };
+})();
+</script>
+
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '3040652709472060');
+fbq('init', '1671642977776583');
+fbq('init', '1148570223701664');
+fbq('init', '30080607091626334');
+fbq('track', 'PageView');
+</script>
+<noscript>
+<img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=3040652709472060&ev=PageView&noscript=1" />
+<img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1671642977776583&ev=PageView&noscript=1" />
+<img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1148570223701664&ev=PageView&noscript=1" />
+<img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=30080607091626334&ev=PageView&noscript=1" />
+</noscript>
+<!-- End Meta Pixel Code -->
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Confirm Your Location | South Africa</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230b79bf'/%3E%3Cpath d='M16 7a6 6 0 0 0-6 6c0 4.5 6 12 6 12s6-7.5 6-12a6 6 0 0 0-6-6zm0 8.2a2.2 2.2 0 1 1 0-4.4 2.2 2.2 0 0 1 0 4.4z' fill='%23fff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --accent-blue: #0b79bf;
+      --accent-blue-dark: #096199;
+      --accent-green: #168744;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --bg-page: #f4f6f8;
+      --border-soft: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .top-bar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border-soft);
+      padding: 14px 20px;
+    }
+
+    .top-bar-inner {
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .region-header-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e293b;
+      letter-spacing: 0.2px;
+    }
+
+    .region-header-label i {
+      color: var(--accent-blue);
+    }
+
+    .secure-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-green);
+      background: #eaf6ed;
+      padding: 5px 10px;
+      border-radius: 20px;
+    }
+
+    .main-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px 36px;
+    }
+
+    .location-card {
+      width: 100%;
+      max-width: 430px;
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 32px 24px 26px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+      text-align: center;
+    }
+
+    .flag-pin-wrap {
+      position: relative;
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 20px;
+      border-radius: 50%;
+      background: #eff6ff;
+      border: 2px solid #dbeafe;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sa-flag-circle {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      overflow: hidden;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pin-badge {
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--accent-blue);
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      box-shadow: 0 2px 6px rgba(11, 121, 191, 0.35);
+    }
+
+    .step-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-blue);
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.25;
+      margin-bottom: 10px;
+      letter-spacing: -0.3px;
+    }
+
+    .subcopy {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .actions-col {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .btn-option {
+      width: 100%;
+      border-radius: 10px;
+      padding: 15px 18px;
+      font-family: inherit;
+      font-size: 15.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-option:active {
+      transform: scale(0.985);
+    }
+
+    .btn-yes {
+      background: var(--accent-blue);
+      color: #ffffff;
+      border: 2px solid var(--accent-blue);
+      box-shadow: 0 6px 16px rgba(11, 121, 191, 0.24);
+    }
+
+    .btn-yes:hover {
+      background: var(--accent-blue-dark);
+      border-color: var(--accent-blue-dark);
+    }
+
+    .btn-no {
+      background: #ffffff;
+      color: #334155;
+      border: 1.5px solid #cbd5e1;
+    }
+
+    .btn-no:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    .status-note {
+      display: none;
+      margin-top: 16px;
+      padding: 10px 12px;
+      background: #eaf6ed;
+      color: var(--accent-green);
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .status-note.visible {
+      display: flex;
+    }
+
+    .trust-strip {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid #f1f5f9;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px 16px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #64748b;
+    }
+
+    .trust-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .trust-item i {
+      color: var(--accent-blue);
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11.5px;
+      color: #94a3b8;
+      padding: 0 16px 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <div class="region-header-label">
+        <i class="fas fa-earth-africa"></i>
+        <span>South Africa • Region Check</span>
+      </div>
+      <span class="secure-tag"><i class="fas fa-lock"></i> HTTPS Verified</span>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <section class="location-card" aria-label="Confirm Location">
+      <div class="flag-pin-wrap">
+        <div class="sa-flag-circle" aria-hidden="true">
+          <svg viewBox="0 0 900 600" width="68" height="48" preserveAspectRatio="xMidYMid slice">
+            <rect width="900" height="600" fill="#001489"/>
+            <rect width="900" height="300" fill="#e03c31"/>
+            <path d="M 0,0 L 400,260 L 900,260 L 900,340 L 400,340 L 0,600 Z" fill="#ffffff"/>
+            <path d="M 0,40 L 380,280 L 900,280 L 900,320 L 380,320 L 0,560 Z" fill="#007749"/>
+            <path d="M 0,105 L 250,300 L 0,495 Z" fill="#ffb81c"/>
+            <path d="M 0,155 L 185,300 L 0,445 Z" fill="#000000"/>
+          </svg>
+        </div>
+        <div class="pin-badge"><i class="fas fa-location-dot"></i></div>
+      </div>
+
+      <div class="step-label">Region Verification</div>
+      <h1>Are you in South Africa?</h1>
+      <p class="subcopy">
+        Please select Yes or No below to confirm your regional access and continue to the South African page.
+      </p>
+
+      <div class="actions-col">
+        <button type="button" class="btn-option btn-yes" onclick="confirmRegion('yes')">
+          <i class="fas fa-check-circle"></i> Yes, I am in South Africa
+        </button>
+        <button type="button" class="btn-option btn-no" onclick="confirmRegion('no')">
+          <i class="fas fa-globe"></i> No
+        </button>
+      </div>
+
+      <div class="status-note" id="redirect-status">
+        <i class="fas fa-circle-notch fa-spin"></i>
+        <span>Verified. Redirecting you now...</span>
+      </div>
+
+      <div class="trust-strip">
+        <div class="trust-item"><i class="fas fa-location-dot"></i> Regional Access</div>
+        <div class="trust-item"><i class="fas fa-shield-halved"></i> Private Browsing</div>
+        <div class="trust-item"><i class="fas fa-lock"></i> SSL Encrypted</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer-note">
+    © South Africa Regional Directory
+  </footer>
+
+  <script>
+    function confirmRegion(choice) {
+      try {
+        localStorage.setItem('za_region_confirmed', choice);
+      } catch(e) {}
+
+      var statusEl = document.getElementById('redirect-status');
+      if (statusEl) statusEl.classList.add('visible');
+
+      var dest = 'https://retro-kitchen-collection-sa.vercel.app/';
+      var target = typeof window.buildDestinationUrl === 'function'
+        ? window.buildDestinationUrl(dest, choice)
+        : dest;
+
+      setTimeout(function() {
+        window.location.href = target;
+      }, 200);
+    }
+  </script>
+</body>
+</html>
