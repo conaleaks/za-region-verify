@@ -95,6 +95,12 @@ fbq('trackCustom', 'Presell_View', { step: 1, page_type: 'region_gate' });
   });
   gtag('js', new Date());
   gtag('event', 'presell_view', { step: 1, page_type: 'region_gate' });
+  try {
+    window.__gaLinkerParam = '';
+    gtag('get', 'G-04DBXLJT34', 'linker_param', function(val) {
+      if (val) window.__gaLinkerParam = val;
+    });
+  } catch(e) {}
 </script>
 
   <meta charset="UTF-8" />
@@ -398,7 +404,19 @@ fbq('trackCustom', 'Presell_View', { step: 1, page_type: 'region_gate' });
 
       <div class="status-note" id="redirect-status">
         <i class="fas fa-circle-notch fa-spin"></i>
-        <span>Verified. Redirecting you now...</span>
+        <span>Verified. Redirecting to external browser...</span>
+      </div>
+
+      <div id="ios-browser-guide" style="display:none;margin-top:16px;padding:14px 14px 12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;text-align:left;font-size:13px;color:#1e3a8a;line-height:1.5;">
+        <div style="font-weight:800;margin-bottom:4px;display:flex;align-items:center;gap:6px;">
+          <i class="fas fa-compass" style="color:#0b79bf;"></i> Open in Safari / Browser
+        </div>
+        <div style="color:#334155;font-size:12.5px;margin-bottom:10px;">
+          For better speed &amp; security, tap <strong>&bull;&bull;&bull;</strong> (bottom or top right) and choose <strong>Open in External Browser</strong>.
+        </div>
+        <a id="ios-fallback-link" href="https://retro-kitchen-collection-sa.vercel.app/" style="display:block;text-align:center;background:#0b79bf;color:#ffffff;font-weight:700;padding:11px 14px;border-radius:8px;text-decoration:none;font-size:13.5px;">
+          Continue Now &rarr;
+        </a>
       </div>
 
       <div class="trust-strip">
@@ -414,33 +432,93 @@ fbq('trackCustom', 'Presell_View', { step: 1, page_type: 'region_gate' });
   </footer>
 
   <script>
+    function buildFullDestination(choice) {
+      var dest = 'https://retro-kitchen-collection-sa.vercel.app/';
+      var target = typeof window.buildDestinationUrl === 'function'
+        ? window.buildDestinationUrl(dest, choice)
+        : dest;
+      try {
+        if (window.__gaLinkerParam) {
+          var u = new URL(target);
+          var parts = String(window.__gaLinkerParam).split('=');
+          if (parts.length === 2 && !u.searchParams.has(parts[0])) {
+            u.searchParams.set(parts[0], parts[1]);
+          }
+          target = u.toString();
+        }
+      } catch(e) {}
+      return target;
+    }
+
     function confirmRegion(choice) {
       try {
         localStorage.setItem('za_region_confirmed', choice);
       } catch(e) {}
 
-      var statusEl = document.getElementById('redirect-status');
-      if (statusEl) statusEl.classList.add('visible');
+      var ua = navigator.userAgent || '';
+      var isMetaIAB = /FBAN|FBAV|FB_IAB|FBIOS|Instagram/i.test(ua);
+      var isAndroid = /Android/i.test(ua);
+      var isIOS = /iPhone|iPad|iPod/i.test(ua);
+
+      var target = buildFullDestination(choice);
 
       try {
         var evName = (choice === 'yes') ? 'presell_click_yes' : 'presell_click_no';
         var fbEv = (choice === 'yes') ? 'Presell_ClickYes' : 'Presell_ClickNo';
         if (typeof gtag === 'function') {
-          gtag('event', evName, { step: 2, choice: choice, transport_type: 'beacon' });
+          gtag('event', evName, { step: 2, choice: choice, is_iab: isMetaIAB, transport_type: 'beacon' });
         }
         if (typeof fbq === 'function') {
-          fbq('trackCustom', fbEv, { step: 2, choice: choice });
+          fbq('trackCustom', fbEv, { step: 2, choice: choice, is_iab: isMetaIAB });
         }
       } catch(e) {}
 
-      var dest = 'https://retro-kitchen-collection-sa.vercel.app/';
-      var target = typeof window.buildDestinationUrl === 'function'
-        ? window.buildDestinationUrl(dest, choice)
-        : dest;
+      // 1. Android Facebook / Instagram In-App Browser -> force Google Chrome via intent://
+      if (isMetaIAB && isAndroid) {
+        var statusEl = document.getElementById('redirect-status');
+        if (statusEl) statusEl.classList.add('visible');
+        try {
+          if (typeof gtag === 'function') {
+            gtag('event', 'presell_iab_android_intent', { choice: choice, transport_type: 'beacon' });
+          }
+        } catch(e) {}
 
+        var stripped = target.replace(/^https?:\/\//i, '');
+        var intentUrl = 'intent://' + stripped +
+          '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' +
+          encodeURIComponent(target) + ';end';
+
+        window.location.href = intentUrl;
+        setTimeout(function() {
+          if (!document.hidden) {
+            window.location.href = target;
+          }
+        }, 1200);
+        return;
+      }
+
+      // 2. iOS Facebook / Instagram In-App Browser -> show external-browser prompt + safe Continue button
+      if (isMetaIAB && isIOS) {
+        try {
+          if (typeof gtag === 'function') {
+            gtag('event', 'presell_iab_ios_nudge', { choice: choice, transport_type: 'beacon' });
+          }
+        } catch(e) {}
+        var guide = document.getElementById('ios-browser-guide');
+        var iosLink = document.getElementById('ios-fallback-link');
+        if (iosLink) iosLink.href = target;
+        if (guide) {
+          guide.style.display = 'block';
+          return;
+        }
+      }
+
+      // 3. Chrome / Safari / Desktop -> direct navigation with UTMs + GA4 _gl linker
+      var statusEl2 = document.getElementById('redirect-status');
+      if (statusEl2) statusEl2.classList.add('visible');
       setTimeout(function() {
         window.location.href = target;
-      }, 260);
+      }, 200);
     }
   </script>
 </body>
