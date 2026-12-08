@@ -459,8 +459,31 @@ fbq('trackCustom', 'Presell_View', { step: 1, page_type: 'region_gate' });
   </footer>
 
   <script>
+    function resolveRouteDestination() {
+      var routes = {
+        airfryer: 'https://philips-airfryer-sa.vercel.app/',
+        dishwasher: 'https://samsung-dishwasher-sa.vercel.app/',
+        jbl: 'https://jbl-charge-speaker-sa.vercel.app/',
+        microwave: 'https://samsung-microwave-sa.vercel.app/',
+        ps5: 'https://playstation-gta6-bundle-sa.vercel.app/',
+        popcorn: 'https://milex-popcorn-maker-sa.vercel.app/',
+        fridge: 'https://samsung-refrigerator-sa.vercel.app/',
+        refrigerator: 'https://samsung-refrigerator-sa.vercel.app/',
+        tv: 'https://hisense-smart-tv-sa.vercel.app/',
+        smarttv: 'https://hisense-smart-tv-sa.vercel.app/',
+        washer: 'https://samsung-washing-machine-sa.vercel.app/',
+        washing: 'https://samsung-washing-machine-sa.vercel.app/'
+      };
+      try {
+        var q = new URLSearchParams(window.location.search);
+        var key = (q.get('p') || q.get('product') || '').toLowerCase().trim();
+        if (key && routes[key]) return routes[key];
+      } catch(e) {}
+      return 'https://retro-kitchen-collection-sa.vercel.app/';
+    }
+
     function buildFullDestination(choice) {
-      var dest = 'https://retro-kitchen-collection-sa.vercel.app/';
+      var dest = resolveRouteDestination();
       var target = typeof window.buildDestinationUrl === 'function'
         ? window.buildDestinationUrl(dest, choice)
         : dest;
