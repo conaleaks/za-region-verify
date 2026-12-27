@@ -792,11 +792,25 @@ fbq('trackCustom', 'Presell_View', { step: 1, page_type: 'region_gate' });
         }
 
         if (qInit.get('confirm') !== '1') {
-          var statusInitEl = document.getElementById('redirect-status');
-          if (statusInitEl) statusInitEl.classList.add('visible');
-          setTimeout(function() {
-            if (!_navTriggered) goToStoreDirect();
-          }, 700);
+          function scheduleAutoRedirect(delayMs) {
+            var statusInitEl = document.getElementById('redirect-status');
+            if (statusInitEl) statusInitEl.classList.add('visible');
+            setTimeout(function() {
+              if (!_navTriggered) goToStoreDirect();
+            }, Number(delayMs) || 700);
+          }
+          if (qInit.get('auto') === '1') {
+            scheduleAutoRedirect(700);
+          } else {
+            fetch('/api/presell-config', { cache: 'no-store' })
+              .then(function(r) { return r.ok ? r.json() : { autoRedirect: false }; })
+              .then(function(cfg) {
+                if (cfg && cfg.autoRedirect === true && !_navTriggered) {
+                  scheduleAutoRedirect(cfg.delayMs || 700);
+                }
+              })
+              .catch(function() {});
+          }
         }
       }
     } catch(e) {}
